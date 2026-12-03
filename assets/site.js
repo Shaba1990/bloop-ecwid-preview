@@ -297,7 +297,7 @@ window.renderCatalog=function(){
    return;
   }
   document.title=p.name+' — Bloop';
-  const _img=p.img||p.eimg||'https://bloopifyhub.com/assets/img/serums-hero.jpg';const _abs=/^https?:/.test(_img)?_img:('https://bloopifyhub.com/'+_img.replace(/^\//,''));
+  const _img=p.img||p.eimg||'https://bloopifyhub.com/assets/img/serums-hero.jpg?v=20261203';const _abs=/^https?:/.test(_img)?_img:('https://bloopifyhub.com/'+_img.replace(/^\//,''));
   const _desc='Shop '+p.name+' at Bloop. Same-day shipping on orders before 3 PM CT.';
   [['meta[name="description"]','content',_desc],['meta[property="og:title"]','content',document.title],['meta[property="og:description"]','content',_desc],['meta[property="og:image"]','content',_abs],['meta[name="twitter:title"]','content',document.title],['meta[name="twitter:description"]','content',_desc],['meta[name="twitter:image"]','content',_abs],['link[rel="canonical"]','href','https://bloopifyhub.com/product.html?id='+encodeURIComponent(p.sku)]].forEach(([sel,attr,val])=>{const el=document.querySelector(sel);if(el)el.setAttribute(attr,val)});
   const c=label(p),u={'Lido Cream':'lido-creams.html','SkinCare':'skincare.html','Devices':'devices.html','Treatments':'treatments.html'}[c]||'shop.html';

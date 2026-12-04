@@ -224,6 +224,11 @@ function reviewItem(r){
 function onlyAtBadge(){
   return `<span class="onlyat" role="img" aria-label="Only at Bloop"><span class="onlyat-only" aria-hidden="true">ONLY</span><span class="onlyat-at" aria-hidden="true">AT</span><img class="onlyat-logo" src="assets/img/bloop-logo-white.svg" alt="" aria-hidden="true"></span>`;
 }
+const SERUM_ONLY={E880724091:1,E880699997:1,E880699921:1};
+function serumOnlyMark(sku){
+  if(!SERUM_ONLY[sku])return '';
+  return '<p class="serum-only"><span class="serum-sticker" role="img" aria-label="Only at Bloop"><span aria-hidden="true">Only at Bloop</span></span></p>';
+}
 function reviewChip(sku){
   const list=reviewsFor(sku),avg=reviewAvg(list);
   if(!list.length||avg==null)return '';
@@ -308,7 +313,7 @@ window.renderCatalog=function(){
   window.__optKeep=captureOpts();
   const optHtml=optionFields(p.sku);
   const canAdd=optionsSatisfied(p.sku);
-  $('pd').innerHTML=`<div class="crumb" style="grid-column:1/-1;margin:0"><a href="index.html">Home</a> › <a href="${u}">${c}</a> › ${p.name.toLowerCase()}</div><div class="gal"><div class="imframe">${p.onlyAt?onlyAtBadge():''}<div class="im" id="pim" style="aspect-ratio:1">${img(p)}</div></div><div class="thumbs" id="pthumbs"></div></div><div><div class="bd">${c} · SKU ${p.sku}</div><h1>${p.name.toLowerCase()}</h1><div class="pr" id="pprice" data-base="${p.price}">${off?`<em>${off}%</em>`:''}<span id="ppricev">${money(p.price)}</span>${off?`<s>${money(p.compare)}</s>`:''}</div>
+  $('pd').innerHTML=`<div class="crumb" style="grid-column:1/-1;margin:0"><a href="index.html">Home</a> › <a href="${u}">${c}</a> › ${p.name.toLowerCase()}</div><div class="gal"><div class="imframe">${p.onlyAt?onlyAtBadge():''}<div class="im" id="pim" style="aspect-ratio:1">${img(p)}</div></div><div class="thumbs" id="pthumbs"></div></div><div><div class="bd">${c} · SKU ${p.sku}</div>${serumOnlyMark(p.sku)}<h1>${p.name.toLowerCase()}</h1><div class="pr" id="pprice" data-base="${p.price}">${off?`<em>${off}%</em>`:''}<span id="ppricev">${money(p.price)}</span>${off?`<s>${money(p.compare)}</s>`:''}</div>
  ${reviewSummary(p.sku)}
  <div class="tg" style="margin-top:12px">${p.cats.includes('New')?'<span class="n">NEW</span>':''}${p.cats.includes('Treatments')?'<span class="p">Professional use</span>':''}<span class="stk" data-sku="${p.sku}">Checking stock…</span></div>
  ${optHtml}

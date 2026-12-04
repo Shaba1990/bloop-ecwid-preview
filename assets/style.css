@@ -125,12 +125,56 @@ a[href*="www.ecwid.com"],
 .ecwid-footer,
 div[class*="ec-footer"]{display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important;margin:0!important;padding:0!important}
 
-/* Serum hero: square, same slot as the previous flyer. The still stays under the video (no layout shift) and shows when motion is reduced or video cannot play. */
+/* Shoppable serum hero. Video stays behind three product cards. */
 .hi{display:flex;align-items:center;justify-content:center;padding:28px 28px 28px 8px}
-.hi .hero-flyer{position:relative;width:100%!important;max-width:560px;aspect-ratio:1/1!important;height:auto;background:transparent;border-radius:18px;box-shadow:0 24px 50px rgba(0,0,0,.10);padding:0;transform:none!important;overflow:hidden}
-.hi .hero-flyer img,.hi .hero-flyer video{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;aspect-ratio:auto!important;object-fit:cover;background:transparent!important;border-radius:0;box-shadow:none;padding:0!important;transform:none!important;display:block}
-@media(max-width:900px){.hi{padding:12px 20px 28px}.hi .hero-flyer{max-width:100%}}
-@media(prefers-reduced-motion:reduce){.hi .hero-flyer video{display:none!important}}
+.serum-stage{position:relative;width:100%;max-width:560px;border-radius:18px;box-shadow:0 24px 50px rgba(0,0,0,.10);display:flex;align-items:stretch}
+.serum-bg{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#f7e6eb}
+.serum-bg .hero-still,.serum-bg video{position:absolute;inset:-8%;width:116%!important;height:116%!important;max-width:none;object-fit:cover;background:transparent!important;border-radius:0;box-shadow:none;padding:0!important;transform:none!important;display:block;filter:blur(7px) saturate(1.05)}
+.serum-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,246,248,.62),rgba(255,255,255,.78))}
+.serum-sweep{position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.42) 50%,transparent 64%);transform:translateX(-130%);animation:serum-sweep 6s ease-in-out infinite;pointer-events:none}
+.serum-row{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;padding:18px 12px 14px}
+.serum{display:flex;flex-direction:column;gap:8px;min-width:0;animation:serum-in .7s ease both;animation-delay:calc(var(--i,0) * .12s)}
+.serum-link{flex:1}
+.serum:nth-child(1){--i:0}.serum:nth-child(2){--i:1}.serum:nth-child(3){--i:2}
+.serum-link{display:flex;flex-direction:column;gap:8px;min-height:44px;color:inherit;text-decoration:none;background:rgba(255,255,255,.9);border-radius:16px;padding:8px;box-shadow:0 8px 18px rgba(70,30,40,.08);transition:transform .25s ease,box-shadow .25s ease}
+.serum-link:hover,.serum-link:focus-visible{transform:translateY(-6px);box-shadow:0 16px 28px rgba(70,30,40,.16)}
+.serum-link:focus-visible,.serum-add:focus-visible{outline:2px solid #2C2D32;outline-offset:2px}
+.serum-photo{display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#fff}
+.serum-photo img{width:100%!important;height:100%!important;object-fit:contain!important;background:#fff!important;padding:4px!important;border-radius:0!important;box-shadow:none!important;aspect-ratio:auto!important;display:block;animation:serum-bob 4.8s ease-in-out infinite;animation-delay:calc(var(--i,0) * .12s)}
+.serum-copy{display:flex;flex-direction:column;gap:2px;min-width:0;padding:0 2px 2px}
+.serum-name{font-size:12px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.serum-price{display:block;min-height:1.15em;font-size:13px;font-weight:700;color:#7C8643}
+.serum-sticker{position:relative;align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;max-width:100%;margin:8px 0 5px 4px;padding:3px 8px;border-radius:999px;background:linear-gradient(180deg,#9aa56a 0%,#7C8643 46%,#5c6430 100%);color:#fff;font:800 9px/1.15 Montserrat,system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap;transform:rotate(-8deg);box-shadow:0 3px 7px rgba(70,78,36,.28);overflow:hidden;animation:serum-pulse 2.8s ease-in-out infinite}
+.serum-sticker::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.7) 50%,transparent 68%);transform:translateX(-130%);animation:serum-shine 3.4s ease-in-out infinite;pointer-events:none}
+.pd .serum-only{margin:0 0 8px}
+.pd .serum-sticker{font-size:11px;padding:5px 11px;margin:0}
+.serum-add{appearance:none;border:0;border-radius:22px;min-height:44px;padding:10px 8px;background:#2C2D32;color:#fff;font:600 12.5px Montserrat,system-ui,sans-serif;cursor:pointer}
+.serum-add:hover{background:#1b1c20}
+@keyframes serum-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes serum-bob{0%,100%{transform:translateY(0)!important}50%{transform:translateY(-6px)!important}}
+@keyframes serum-sweep{0%{transform:translateX(-130%)}60%,100%{transform:translateX(130%)}}
+@keyframes serum-pulse{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(-8deg) scale(1.045)}}
+@keyframes serum-shine{0%{transform:translateX(-140%)}55%,100%{transform:translateX(140%)}}
+@media(max-width:900px){
+  .hi{padding:12px 0 28px}
+  .serum-stage{max-width:100%;min-height:0}
+  .serum-row{grid-template-columns:1fr;gap:10px;padding:12px}
+  .serum{flex-direction:row;align-items:center}
+  .serum-link{flex:1;flex-direction:row;align-items:center;gap:10px;min-width:0}
+  .serum-photo{width:76px;height:76px;flex:none}
+  .serum-name{font-size:13.5px}
+  .serum-add{flex:none;min-width:44px;padding:10px 12px}
+}
+@media(max-width:900px){
+  .serum-sticker{font-size:10px;padding:4px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .serum,.serum-photo img,.serum-sweep,.serum-sticker,.serum-sticker::after{animation:none!important}
+  .serum-sticker{transform:rotate(-8deg)}
+  .serum-link,.serum-add{transition:none}
+  .serum-link:hover,.serum-link:focus-visible{transform:none}
+  .serum-bg video{display:none!important}
+}
 
 /* Customer reviews (TikTok Shop export) */
 .stars{--w:0%;position:relative;display:inline-block;font-size:15px;line-height:1;letter-spacing:2px;color:#E4E4DE;vertical-align:-1px}

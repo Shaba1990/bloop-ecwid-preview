@@ -229,6 +229,12 @@ function serumOnlyMark(sku){
   if(!SERUM_ONLY[sku])return '';
   return '<p class="serum-only"><span class="serum-sticker" role="img" aria-label="Only at Bloop"><span aria-hidden="true">Only at Bloop</span></span></p>';
 }
+function tagBadges(p,proText){
+  const serum=!!(p&&SERUM_ONLY[p.sku]);
+  const showNew=serum||!!(p&&p.cats&&p.cats.includes('New'));
+  const showPro=!serum&&!!(p&&p.cats&&p.cats.includes('Treatments'));
+  return `${showNew?'<span class="n">NEW</span>':''}${showPro?`<span class="p">${proText}</span>`:''}`;
+}
 function reviewChip(sku){
   const list=reviewsFor(sku),avg=reviewAvg(list);
   if(!list.length||avg==null)return '';
@@ -269,7 +275,7 @@ return `<div class="card"><button type="button" class="hrt" style="top:10px;z-in
 <span class="bd">${label(p)}</span><span class="nm">${p.name.toLowerCase()}</span>
 <span class="pr">${off?`<em>${off}%</em>`:''}${money(p.price)}${off?`<s>${money(p.compare)}</s>`:''}</span>
 ${reviewChip(p.sku)}
-<span class="tg">${p.cats.includes('New')?'<span class="n">NEW</span>':''}${p.cats.includes('Treatments')?'<span class="p">Pro use</span>':''}<span>Same-day ship</span></span></a>
+<span class="tg">${tagBadges(p,'Pro use')}<span>Same-day ship</span></span></a>
 ${buy}</div>`}
 function chgQty(d){const e=$('qtyv');if(!e)return;e.textContent=Math.max(1,(+e.textContent||1)+d)}
 function toast(t){const e=$('toast');if(!e)return;e.textContent=t;e.classList.add('s');setTimeout(()=>e.classList.remove('s'),1600)}
@@ -315,7 +321,7 @@ window.renderCatalog=function(){
   const canAdd=optionsSatisfied(p.sku);
   $('pd').innerHTML=`<div class="crumb" style="grid-column:1/-1;margin:0"><a href="index.html">Home</a> › <a href="${u}">${c}</a> › ${p.name.toLowerCase()}</div><div class="gal"><div class="imframe">${p.onlyAt?onlyAtBadge():''}<div class="im" id="pim" style="aspect-ratio:1">${img(p)}</div></div><div class="thumbs" id="pthumbs"></div></div><div><div class="bd">${c} · SKU ${p.sku}</div>${serumOnlyMark(p.sku)}<h1>${p.name.toLowerCase()}</h1><div class="pr" id="pprice" data-base="${p.price}">${off?`<em>${off}%</em>`:''}<span id="ppricev">${money(p.price)}</span>${off?`<s>${money(p.compare)}</s>`:''}</div>
  ${reviewSummary(p.sku)}
- <div class="tg" style="margin-top:12px">${p.cats.includes('New')?'<span class="n">NEW</span>':''}${p.cats.includes('Treatments')?'<span class="p">Professional use</span>':''}<span class="stk" data-sku="${p.sku}">Checking stock…</span></div>
+ <div class="tg" style="margin-top:12px">${tagBadges(p,'Professional use')}<span class="stk" data-sku="${p.sku}">Checking stock…</span></div>
  ${optHtml}
  <div class="qty"><div class="q"><button type="button" aria-label="Decrease quantity" onclick="chgQty(-1)">−</button><span id="qtyv" style="width:26px;text-align:center">${qtyKeep||1}</span><button type="button" aria-label="Increase quantity" onclick="chgQty(1)">+</button></div><button type="button" class="btn" data-sku="${esc(p.sku)}"${canAdd?'':' disabled'} onclick="add('${jsStr(p.sku)}',+($('qtyv').textContent)||1)">Add to bag</button></div>
  <div class="pdesc" id="pdesc"><p class="muted">Loading description…</p></div><ul><li><b>Shipping</b>Same-day shipping on orders before 3 PM CT</li><li><b>Category</b>${p.cats.join(' · ')}</li><li><b>Use</b>${c=='Lido Cream'?'External use only. Follow label directions. For trained beauty professionals.':c=='Treatments'?'Professional-use item for trained, qualified professionals.':'Cosmetic use. Follow label directions.'}</li><li><b>Questions</b>+1-815-505-4387 · bloop.store25@gmail.com</li></ul></div>${reviewSection(p.sku)}`;

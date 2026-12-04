@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#2C2A26">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Comfortaa:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/style.css?v=20261202">
+<link rel="stylesheet" href="assets/style.css?v=20261204">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://bloopifyhub.com/#organization","name":"Bloop","url":"https://bloopifyhub.com/","logo":"https://bloopifyhub.com/assets/img/bloop-logo-600.png","email":"bloop.store25@gmail.com","telephone":"+1-815-505-4387","sameAs":[]},
@@ -26,14 +26,45 @@
 </head>
 <body data-page="home"><main class="w">
 <section class="hero"><div class="ht"><div class="ey">BLOOP · K-BEAUTY SHOP</div><h1>Your everyday<br>K-beauty shop.</h1><p>Korean skincare, beauty devices, pro-favorite Lido Creams and professional treatments — with same-day shipping on orders before 3 PM CT.</p><div><a class="btn" href="shop.html">Shop all</a><a class="btn o" href="shop.html?cat=Best%20Sellers">Explore Best Sellers</a></div>
-<div class="chips"><a href="skincare.html">SkinCare</a><a href="lido-creams.html">Lido Creams</a><a href="devices.html">Devices</a><a href="treatments.html">Treatments</a></div></div><div class="hi" id="heroimgs"><div class="hero-flyer"><img class="hero-still" src="assets/img/serums-hero.jpg?v=20261203" width="1080" height="1080" alt="Bloop peptide serums — GHK-Cu, PDRN, and Copper Peptide"><video poster="assets/img/serums-hero.jpg?v=20261203" width="1080" height="1080" muted autoplay loop playsinline preload="metadata" aria-hidden="true"><source src="assets/img/serums-hero.webm?v=20261203" type="video/webm"><source src="assets/img/serums-hero.mp4?v=20261203" type="video/mp4"><img src="assets/img/serums-hero.jpg?v=20261203" width="1080" height="1080" alt="Bloop peptide serums — GHK-Cu, PDRN, and Copper Peptide"></video></div></div></section>
+<div class="chips"><a href="skincare.html">SkinCare</a><a href="lido-creams.html">Lido Creams</a><a href="devices.html">Devices</a><a href="treatments.html">Treatments</a></div></div><div class="hi" id="heroimgs"><div class="serum-stage">
+<div class="serum-bg" aria-hidden="true"><img class="hero-still" src="assets/img/serums-hero.jpg?v=20261203" width="1080" height="1080" alt=""><video poster="assets/img/serums-hero.jpg?v=20261203" width="1080" height="1080" muted autoplay loop playsinline preload="metadata"><source src="assets/img/serums-hero.webm?v=20261203" type="video/webm"><source src="assets/img/serums-hero.mp4?v=20261203" type="video/mp4"></video><span class="serum-sweep"></span></div>
+<div class="serum-row">
+<article class="serum">
+<a class="serum-link" href="product.html?id=E880724091"><span class="serum-photo"><img src="assets/img/ghk-cu-peptide-serum.jpg" width="1024" height="1024" alt="GHK-Cu Peptide Serum"></span><span class="serum-copy"><span class="serum-name" aria-hidden="true">GHK-Cu Peptide Serum</span><span class="serum-price" data-serum-price="880724091"></span></span></a>
+<button type="button" class="serum-add" data-sku="E880724091" data-ecwid="880724091" aria-label="Add GHK-Cu Peptide Serum to bag">Add to bag</button>
+</article>
+<article class="serum">
+<a class="serum-link" href="product.html?id=E880699997"><span class="serum-photo"><img src="assets/img/pdrn-repair-serum.jpg" width="1024" height="1024" alt="Bloop PDRN Repair Serum"></span><span class="serum-copy"><span class="serum-name" aria-hidden="true">Bloop PDRN Repair Serum</span><span class="serum-price" data-serum-price="880699997"></span></span></a>
+<button type="button" class="serum-add" data-sku="E880699997" data-ecwid="880699997" aria-label="Add Bloop PDRN Repair Serum to bag">Add to bag</button>
+</article>
+<article class="serum">
+<a class="serum-link" href="product.html?id=E880699921"><span class="serum-photo"><img src="assets/img/copper-peptide-hair-growth-serum.jpg" width="1254" height="1254" alt="Bloop Copper Peptide Hair Growth Serum"></span><span class="serum-copy"><span class="serum-name" aria-hidden="true">Bloop Copper Peptide Hair Growth Serum</span><span class="serum-price" data-serum-price="880699921"></span></span></a>
+<button type="button" class="serum-add" data-sku="E880699921" data-ecwid="880699921" aria-label="Add Bloop Copper Peptide Hair Growth Serum to bag">Add to bag</button>
+</article>
+</div>
+</div></div></section>
 <script>
 (function(){
   var v=document.querySelector('#heroimgs video');
-  if(!v||!window.matchMedia||!window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  v.removeAttribute('autoplay');
-  try{v.pause();}catch(e){}
-  v.querySelectorAll('source').forEach(function(s){s.remove();});
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(v&&reduce){
+    v.removeAttribute('autoplay');
+    try{v.pause();}catch(e){}
+    v.querySelectorAll('source').forEach(function(s){s.remove();});
+  }
+  document.querySelectorAll('.serum-add').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var sku=btn.getAttribute('data-sku');
+      var id=Number(btn.getAttribute('data-ecwid'));
+      var m=(window.ECWID_MAP||{})[sku];
+      if(m&&typeof add==='function'){add(sku,1);return;}
+      if(window.Ecwid&&Ecwid.Cart&&Ecwid.Cart.addProduct){
+        Ecwid.Cart.addProduct({id:id,quantity:1,callback:function(ok){if(typeof toast==='function')toast(ok?'Added to bag':'Could not add — please try again');}});
+        return;
+      }
+      if(typeof toast==='function')toast('Cart is loading — try again in a second');
+    });
+  });
 })();
 </script>
 <div class="cats" id="cats"></div>
@@ -52,6 +83,6 @@
 <input class="hp" type="text" name="bloop_hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <input type="email" name="email" placeholder="Your email" autocomplete="email" required>
 <button class="btn" type="submit" style="border:0">Subscribe</button>
-</form></section></main><script src="assets/config.js?v=20261113e"></script><script src="assets/products.js?v=20261113e"></script><script src="assets/tiktok-sku-map.js?v=20261113e"></script><script src="assets/reviews.js?v=20261113e"></script><script src="assets/ecwid-map.js?v=20261113e"></script><script src="assets/site.js?v=20261202"></script><script src="assets/ecwid.js?v=20261113e"></script>
+</form></section></main><script src="assets/config.js?v=20261113e"></script><script src="assets/products.js?v=20261113e"></script><script src="assets/tiktok-sku-map.js?v=20261113e"></script><script src="assets/reviews.js?v=20261113e"></script><script src="assets/ecwid-map.js?v=20261113e"></script><script src="assets/site.js?v=20261204"></script><script src="assets/ecwid.js?v=20261113e"></script>
 <script>if(new URLSearchParams(location.search).get('subscribed')==='1'){history.replaceState({},'',location.pathname);toast("You're on the list!");}</script>
 </body></html>

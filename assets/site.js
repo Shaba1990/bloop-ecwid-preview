@@ -286,7 +286,9 @@ window.renderCatalog=function(){
   const C=[['SkinCare','skincare.html',sk],['Lido Creams','lido-creams.html',li],['Devices','devices.html',dv],['Treatments','treatments.html',inC('Treatments')],['New','shop.html?sort=new',inC('New')],['Shop All','shop.html',inC('Best Sellers')]];
   if($('cats'))$('cats').innerHTML=C.map(([n,u,a],i)=>`<a class="cat" href="${u}"><div class="c">${a[i==5?3:0]?img(a[i==5?3:0]):''}</div>${n}</a>`).join('');
   rail('r-best',inC('Best Sellers').slice(0,10),true);rail('r-skin',sk);rail('r-lido',li);rail('r-dev',dv);rail('r-new',inC('New'));
-  if(sk[1]&&$('bn1'))$('bn1').src=sk[1].img||sk[1].eimg;if(dv[1]&&$('bn2'))$('bn2').src=dv[1].img||dv[1].eimg}
+  if(sk[1]&&$('bn1'))$('bn1').src=sk[1].img||sk[1].eimg;if(dv[1]&&$('bn2'))$('bn2').src=dv[1].img||dv[1].eimg;
+  document.querySelectorAll('[data-serum-price]').forEach(el=>{const id=String(el.getAttribute('data-serum-price')||'');const hit=(window.PRODUCTS||[]).find(x=>{const m=(window.ECWID_MAP||{})[x.sku];return m&&String(m.id)===id});if(hit&&isFinite(+hit.price))el.textContent=money(hit.price)});
+}
  // product
  if(PAGE=='product'&&$('pd')){const id=new URLSearchParams(location.search).get('id');
   let p=id?P.find(x=>x.sku==id):null;

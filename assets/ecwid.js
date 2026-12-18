@@ -54,7 +54,7 @@ function readSelection(sku){
 }
 function onProduct(sku){
  if(!document.body||document.body.dataset.page!=='product')return false;
- try{return (new URLSearchParams(location.search).get('id')||'')===String(sku)}catch(e){return false}
+ try{var cur=(typeof window.pageProductId==='function')?window.pageProductId():(new URLSearchParams(location.search).get('id')||'');return cur===String(sku)}catch(e){return false}
 }
 window.add=function(sku,qty){var m=(window.ECWID_MAP||{})[sku];qty=Math.max(1,parseInt(qty,10)||1);
  if(!m){toast('This item is not in the online store yet — call us to order');return;}
@@ -72,7 +72,7 @@ window.add=function(sku,qty){var m=(window.ECWID_MAP||{})[sku];qty=Math.max(1,pa
  if(!ready()){toast('Cart is loading — try again in a second');return;}
  Ecwid.Cart.addProduct(payload);};
 // Live stock from Ecwid's public storefront catalog (fetched on every page load).
-var MEDIA={},DESC={},SOLD={},API='https://us-vir2-storefront-api.ecwid.com/storefront/api/v1/'+SID+'/catalog';
+var MEDIA={},DESC={},SOLD={};window.ECWID_SOLD=SOLD;var API='https://us-vir2-storefront-api.ecwid.com/storefront/api/v1/'+SID+'/catalog';
 window.ECWID_OPTS=window.ECWID_OPTS||{};
 window.ECWID_PRE=window.ECWID_PRE||{};
 var CATS=[0,204683856,204683857,204686094,204683858,203054753,203054755,209002026];
@@ -321,12 +321,12 @@ function clean(html){var doc=new DOMParser().parseFromString(html,'text/html');
   var h=t==='A'?c.getAttribute('href'):null;[].slice.call(c.attributes).forEach(function(a){c.removeAttribute(a.name)});
   if(h&&/^(https?:|mailto:|tel:)/i.test(h.trim())){c.setAttribute('href',h);c.setAttribute('target','_blank');c.setAttribute('rel','noopener nofollow')}});})(doc.body);
  return doc.body.innerHTML.trim();}
-function showDesc(){var box=document.getElementById('pdesc');if(!box)return;var sku=(new URLSearchParams(location.search).get('id'))||((window.PRODUCTS||[])[0]||{}).sku;
+function showDesc(){var box=document.getElementById('pdesc');if(!box)return;var sku=((typeof window.pageProductId==='function'&&window.pageProductId())||(new URLSearchParams(location.search).get('id')))||((window.PRODUCTS||[])[0]||{}).sku;
  var m=(window.ECWID_MAP||{})[sku],h=m&&DESC[m.id]?clean(DESC[m.id]):'';
  box.innerHTML=h.replace(/<[^>]+>|&nbsp;|\s/g,'')?h:'<p class="muted">Product details coming soon. Questions? Call +1-815-505-4387 or email bloop.store25@gmail.com.</p>';}
 // Live gallery: every Ecwid media picture, main first; thumbs swap the main image.
 function showGallery(){var main=document.getElementById('pim'),th=document.getElementById('pthumbs');if(!main||!th)return;
- var sku=(new URLSearchParams(location.search).get('id'))||((window.PRODUCTS||[])[0]||{}).sku,m=(window.ECWID_MAP||{})[sku];
+ var sku=((typeof window.pageProductId==='function'&&window.pageProductId())||(new URLSearchParams(location.search).get('id')))||((window.PRODUCTS||[])[0]||{}).sku,m=(window.ECWID_MAP||{})[sku];
  var it=(m&&MEDIA[m.id]||[]).filter(function(x){return x.type==='PICTURE'&&(x.image800pxUrl||x.image400pxUrl)});
  if(!it.length)return; it.sort(function(a,b){return (b.isMain?1:0)-(a.isMain?1:0)});
  var alt=(document.querySelector('.pd h1')||{}).textContent||'';

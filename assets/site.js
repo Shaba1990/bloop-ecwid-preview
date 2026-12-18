@@ -282,12 +282,40 @@ function toast(t){const e=$('toast');if(!e)return;e.textContent=t;e.classList.ad
 const rail=(id,a,rank)=>{const e=$(id);if(e)e.innerHTML=a.map((p,i)=>card(p,i,rank)).join('')};
 const CAT={shop:null,skincare:'SkinCare',lido:'Lido Creams',devices:'Devices',treatments:'Treatments'};
 let shopMetaDone=false;
+// Product + breadcrumb structured data for product.html?id=SKU, built from the live catalog
+// (name, price and stock come from Ecwid on every load). No ratings or reviews are added.
+function syncProductLd(p,canon){
+  if(!p||PAGE!=='product')return;
+  try{
+    const m=(window.ECWID_MAP||{})[p.sku];
+    const img=p.img||p.eimg||'assets/img/serums-hero.jpg';
+    const abs=/^https?:/.test(img)?img:('https://bloopifyhub.com/'+img.replace(/^\//,''));
+    const seo=(window.PRODUCT_SEO||{})[p.sku];
+    const sold=!!(m&&window.ECWID_SOLD&&window.ECWID_SOLD[m.id]);
+    const ld={'@context':'https://schema.org','@type':'Product','@id':canon+'#product','name':String(p.name||'').replace(/\u200b/g,'').trim(),'image':[abs],'url':canon,'sku':p.sku,
+      'offers':{'@type':'Offer','url':canon,'priceCurrency':'USD','price':isFinite(+p.price)?(+p.price).toFixed(2):undefined,
+        'availability':'https://schema.org/'+(sold?'OutOfStock':'InStock'),'itemCondition':'https://schema.org/NewCondition','seller':{'@id':'https://bloopifyhub.com/#organization'}}};
+    if(seo&&seo.d)ld.description=seo.d;
+    if(ld.offers.price===undefined)delete ld.offers.price;
+    let el=document.getElementById('product-ld');
+    if(!el){el=document.createElement('script');el.type='application/ld+json';el.id='product-ld';document.head.appendChild(el)}
+    el.textContent=JSON.stringify(ld);
+    const c=label(p),cu={'Lido Cream':['lido-creams.html','Lido Creams'],'SkinCare':['skincare.html','SkinCare'],'Devices':['devices.html','Devices'],'Treatments':['treatments.html','Treatments']}[c]||['shop.html','Shop All'];
+    const bc={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[
+      {'@type':'ListItem','position':1,'name':'Home','item':'https://bloopifyhub.com/'},
+      {'@type':'ListItem','position':2,'name':cu[1],'item':'https://bloopifyhub.com/'+cu[0]},
+      {'@type':'ListItem','position':3,'name':ld.name,'item':canon}]};
+    let eb=document.getElementById('product-bc');
+    if(!eb){eb=document.createElement('script');eb.type='application/ld+json';eb.id='product-bc';document.head.appendChild(eb)}
+    eb.textContent=JSON.stringify(bc);
+  }catch(e){}
+}
 window.renderCatalog=function(){
  const P=products();
  // category / shop pages
  if($('plist')){let base=CAT[PAGE]?inC(CAT[PAGE]):P.slice();const q=new URLSearchParams(location.search).get('q');const cat=new URLSearchParams(location.search).get('cat');
   if(cat){base=inC(cat);if(!shopMetaDone){shopMetaDone=true;const qi=$('qinfo');if(qi)qi.textContent=cat;const h1=document.querySelector('.ph h1');if(h1)h1.textContent=cat;const ey=document.querySelector('.pbn .ey');if(ey)ey.textContent='BLOOP · '+cat.toUpperCase();const crumb=document.querySelector('.crumb');if(crumb)crumb.innerHTML='<a href="index.html">Home</a> › '+cat;document.title=cat+' | Bloop Beauty Shop';const md=document.querySelector('meta[name="description"]');if(md)md.setAttribute('content','Shop '+cat+' at Bloop — K-beauty favorites with same-day shipping on orders before 3 PM CT.');const ogt=document.querySelector('meta[property="og:title"]');if(ogt)ogt.setAttribute('content',document.title);const canon=document.querySelector('link[rel="canonical"]');if(canon)canon.href='https://bloopifyhub.com/shop.html?cat='+encodeURIComponent(cat)}}
-  if(q){base=base.filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));const qi=$('qinfo');if(qi)qi.textContent=`Results for “${q}”`;document.title='Search: '+q+' | Bloop'}
+  if(q){base=base.filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));const qi=$('qinfo');if(qi)qi.textContent=`Results for “${q}”`;document.title='Search: '+q+' | Bloop';const rb=document.querySelector('meta[name="robots"]');if(rb)rb.setAttribute('content','noindex,follow')}
   const sortEl=$('sort');const ps=new URLSearchParams(location.search).get('sort');if(ps&&sortEl)sortEl.value=ps;
   const draw=()=>{let a=base.slice();const s=sortEl?sortEl.value:'';if(s=='lo')a.sort((x,y)=>x.price-y.price);if(s=='hi')a.sort((x,y)=>y.price-x.price);if(s=='new')a.sort((x,y)=>y.cats.includes('New')-x.cats.includes('New'));
   if($('cnt'))$('cnt').textContent=a.length+' products';$('plist').innerHTML=a.map(p=>card(p)).join('')||'<p>No products found.</p>'};
@@ -301,7 +329,7 @@ window.renderCatalog=function(){
   document.querySelectorAll('[data-serum-price]').forEach(el=>{const id=String(el.getAttribute('data-serum-price')||'');const hit=(window.PRODUCTS||[]).find(x=>{const m=(window.ECWID_MAP||{})[x.sku];return m&&String(m.id)===id});if(hit&&isFinite(+hit.price))el.textContent=money(hit.price)});
 }
  // product
- if(PAGE=='product'&&$('pd')){const id=new URLSearchParams(location.search).get('id');
+ if(PAGE=='product'&&$('pd')){const id=(typeof pageProductId==='function')?pageProductId():new URLSearchParams(location.search).get('id');
   let p=id?P.find(x=>x.sku==id):null;
   if(!p&&!id)p=P[0];
   if(!p){
@@ -309,10 +337,17 @@ window.renderCatalog=function(){
    else $('pd').innerHTML='<p class="muted">Product not found. <a href="shop.html">Browse shop</a></p>';
    return;
   }
-  document.title=p.name+' — Bloop';
+  const _seo=(window.PRODUCT_SEO||{})[p.sku];
+  const _canon=_seo?_seo.u:('https://bloopifyhub.com/product.html?id='+encodeURIComponent(p.sku));
+  document.title=_seo?_seo.t:(p.name+' — Bloop');
   const _img=p.img||p.eimg||'https://bloopifyhub.com/assets/img/serums-hero.jpg?v=20261203';const _abs=/^https?:/.test(_img)?_img:('https://bloopifyhub.com/'+_img.replace(/^\//,''));
-  const _desc='Shop '+p.name+' at Bloop. Same-day shipping on orders before 3 PM CT.';
-  [['meta[name="description"]','content',_desc],['meta[property="og:title"]','content',document.title],['meta[property="og:description"]','content',_desc],['meta[property="og:image"]','content',_abs],['meta[name="twitter:title"]','content',document.title],['meta[name="twitter:description"]','content',_desc],['meta[name="twitter:image"]','content',_abs],['link[rel="canonical"]','href','https://bloopifyhub.com/product.html?id='+encodeURIComponent(p.sku)]].forEach(([sel,attr,val])=>{const el=document.querySelector(sel);if(el)el.setAttribute(attr,val)});
+  const _desc=_seo?_seo.d:('Shop '+p.name+' at Bloop. Same-day shipping on orders before 3 PM CT.');
+  [['meta[name="description"]','content',_desc],['meta[property="og:title"]','content',document.title],['meta[property="og:description"]','content',_desc],['meta[property="og:image"]','content',_abs],['meta[name="twitter:title"]','content',document.title],['meta[name="twitter:description"]','content',_desc],['meta[name="twitter:image"]','content',_abs],].forEach(([sel,attr,val])=>{const el=document.querySelector(sel);if(el)el.setAttribute(attr,val)});
+  let _cl=document.querySelector('link[rel="canonical"]');
+  if(!_cl){_cl=document.createElement('link');_cl.setAttribute('rel','canonical');document.head.appendChild(_cl)}
+  _cl.setAttribute('href',_canon);
+  const _ogu=document.querySelector('meta[property="og:url"]');if(_ogu)_ogu.setAttribute('content',_canon);
+  syncProductLd(p,_canon);
   const c=label(p),u={'Lido Cream':'lido-creams.html','SkinCare':'skincare.html','Devices':'devices.html','Treatments':'treatments.html'}[c]||'shop.html';
   const off=p.compare?Math.round((1-p.price/p.compare)*100):0;
   const qtyKeep=$('qtyv')?$('qtyv').textContent:'1';

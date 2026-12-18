@@ -215,3 +215,6 @@ div[class*="ec-footer"]{display:none!important;visibility:hidden!important;heigh
   #chatra.chatra--pos-bottom:not(.chatra--expanded){bottom:var(--bloop-chat-bottom)!important}
   .chatway--container{--quick-reply-bottom:calc(var(--bloop-chat-bottom) + var(--bloop-launcher-h) + 12px);--preview-only-bottom:calc(var(--bloop-chat-bottom) + var(--bloop-launcher-h) + 12px)}
 }
+
+/* About page heading is an h1 for SEO; same look as the former h2. */
+.two h1.abh{font-family:Comfortaa;font-size:32px;letter-spacing:-.03em;line-height:1.1;font-weight:700}

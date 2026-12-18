@@ -261,6 +261,9 @@ function mergeLiveCatalog(byId){
     var pre=p.preselectedOptions;
     if(pre&&typeof pre==='object'&&!Array.isArray(pre))window.ECWID_PRE[pid]=pre;
     var url=productUrl(p);
+    var liveSku=((p.defaultOptionsOverrides||{}).variationOverrides||{}).sku;
+    window.ECWID_LIVE_SKU=window.ECWID_LIVE_SKU||{};
+    if(liveSku&&String(liveSku).trim())window.ECWID_LIVE_SKU[pid]=String(liveSku).trim();else delete window.ECWID_LIVE_SKU[pid];
     var prev=M[sku]||{};
     var onlyAt=isOnlyAtBloop(p);
     M[sku]={id:pid, opts:opts, url:url||prev.url||null};
@@ -277,7 +280,7 @@ function mergeLiveCatalog(byId){
     }
   });
   window.ECWID_MAP=M; window.PRODUCTS=P;
-  window.__ECWID_CATALOG_SYNCED=true;
+  window.__ECWID_CATALOG_SYNCED=true; window.__ECWID_CATALOG_MERGED=true;
   if(typeof window.renderCatalog==='function')try{window.renderCatalog()}catch(e){console.warn('renderCatalog',e)}
 }
 Promise.all(CATS.map(q)).then(function(rs){

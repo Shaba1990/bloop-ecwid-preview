@@ -292,9 +292,10 @@ function syncProductLd(p,canon){
     const abs=/^https?:/.test(img)?img:('https://bloopifyhub.com/'+img.replace(/^\//,''));
     const seo=(window.PRODUCT_SEO||{})[p.sku];
     const sold=!!(m&&window.ECWID_SOLD&&window.ECWID_SOLD[m.id]);
-    const ld={'@context':'https://schema.org','@type':'Product','@id':canon+'#product','name':String(p.name||'').replace(/\u200b/g,'').trim(),'image':[abs],'url':canon,'sku':p.sku,
+    const ld={'@context':'https://schema.org','@type':'Product','@id':canon+'#product','name':String(p.name||'').replace(/\u200b/g,'').trim(),'image':[abs],'url':canon,'sku':schemaSku(p.sku),
       'offers':{'@type':'Offer','url':canon,'priceCurrency':'USD','price':isFinite(+p.price)?(+p.price).toFixed(2):undefined,
         'availability':'https://schema.org/'+(sold?'OutOfStock':'InStock'),'itemCondition':'https://schema.org/NewCondition','seller':{'@id':'https://bloopifyhub.com/#organization'}}};
+    if(ld.sku===undefined)delete ld.sku;
     if(seo&&seo.d)ld.description=seo.d;
     if(ld.offers.price===undefined)delete ld.offers.price;
     let el=document.getElementById('product-ld');
@@ -310,6 +311,20 @@ function syncProductLd(p,canon){
     eb.textContent=JSON.stringify(bc);
   }catch(e){}
 }
+// SKU label: the SKU Ecwid has for this product (live catalog first, then the saved table).
+// The website ID in the URL is unchanged. If Ecwid has no SKU, no SKU is shown.
+function ecwidSkuOf(websiteId){
+  try{
+    const m=(window.ECWID_MAP||{})[websiteId];
+    const live=m&&window.ECWID_LIVE_SKU&&window.ECWID_LIVE_SKU[m.id];
+    if(live)return String(live);
+    if(window.__ECWID_CATALOG_MERGED&&m&&window.ECWID_LIVE_SKU)return '';
+    if(typeof window.bloopDisplaySku==='function')return window.bloopDisplaySku(websiteId)||'';
+  }catch(e){}
+  return '';
+}
+function skuLabel(p){const s=ecwidSkuOf(p.sku);return s?' · SKU '+esc(s):''}
+function schemaSku(websiteId){return ecwidSkuOf(websiteId)||undefined}
 window.renderCatalog=function(){
  const P=products();
  // category / shop pages
@@ -354,7 +369,7 @@ window.renderCatalog=function(){
   window.__optKeep=captureOpts();
   const optHtml=optionFields(p.sku);
   const canAdd=optionsSatisfied(p.sku);
-  $('pd').innerHTML=`<div class="crumb" style="grid-column:1/-1;margin:0"><a href="index.html">Home</a> › <a href="${u}">${c}</a> › ${p.name.toLowerCase()}</div><div class="gal"><div class="imframe">${p.onlyAt?onlyAtBadge():''}<div class="im" id="pim" style="aspect-ratio:1">${img(p)}</div></div><div class="thumbs" id="pthumbs"></div></div><div><div class="bd">${c} · SKU ${p.sku}</div>${serumOnlyMark(p.sku)}<h1>${p.name.toLowerCase()}</h1><div class="pr" id="pprice" data-base="${p.price}">${off?`<em>${off}%</em>`:''}<span id="ppricev">${money(p.price)}</span>${off?`<s>${money(p.compare)}</s>`:''}</div>
+  $('pd').innerHTML=`<div class="crumb" style="grid-column:1/-1;margin:0"><a href="index.html">Home</a> › <a href="${u}">${c}</a> › ${p.name.toLowerCase()}</div><div class="gal"><div class="imframe">${p.onlyAt?onlyAtBadge():''}<div class="im" id="pim" style="aspect-ratio:1">${img(p)}</div></div><div class="thumbs" id="pthumbs"></div></div><div><div class="bd">${c}${skuLabel(p)}</div>${serumOnlyMark(p.sku)}<h1>${p.name.toLowerCase()}</h1><div class="pr" id="pprice" data-base="${p.price}">${off?`<em>${off}%</em>`:''}<span id="ppricev">${money(p.price)}</span>${off?`<s>${money(p.compare)}</s>`:''}</div>
  ${reviewSummary(p.sku)}
  <div class="tg" style="margin-top:12px">${tagBadges(p,'Professional use')}<span class="stk" data-sku="${p.sku}">Checking stock…</span></div>
  ${optHtml}

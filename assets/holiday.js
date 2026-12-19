@@ -1,13 +1,13 @@
-/* Bloop Holiday Glow Event (Dec 19, 2026 - Jan 2, 2027), scheduled in America/Chicago.
+/* Bloop Holiday Glow Event - Free Gift With Every Order, Dec 19 - Dec 25, 2026 (America/Chicago).
    Sets data-holiday on <html>:
      gift   Dec 19 - Dec 25, 2026  Free Gift With Every Order
-     10off  Dec 26, 2026 - Jan 2, 2027  10% Off   (the timeline still shows "Dec 25 - Jan 2")
      off    any other date: holiday bar, snowfall and spotlight are hidden
-   Preview overrides: ?holiday=gift | ?holiday=10off | ?holiday=off
+   There is no automatic second phase; any later holiday offer is switched on manually.
+   Preview overrides: ?holiday=gift | ?holiday=off
    The static HTML is written for the "gift" phase, so the page looks right before this runs. */
 (function(){
   var root=document.documentElement;
-  var START='2026-12-19', GIFT_LAST='2026-12-25', END='2027-01-02';
+  var START='2026-12-19', END='2026-12-25';
 
   function ctDate(){
     try{
@@ -18,14 +18,11 @@
       var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     }
   }
-  function phaseFor(day){
-    if(day<START||day>END)return 'off';
-    return day<=GIFT_LAST?'gift':'10off';
-  }
+  function phaseFor(day){return (day<START||day>END)?'off':'gift'}
   function override(){
     try{
       var v=(new URLSearchParams(location.search).get('holiday')||'').toLowerCase();
-      if(v==='gift'||v==='10off'||v==='off')return v;
+      if(v==='gift'||v==='off')return v;
     }catch(e){}
     return null;
   }
@@ -38,26 +35,8 @@
   function applyBar(){
     var bar=document.querySelector('.promo');
     if(!bar||phase==='off')return;
-    var offer=phase==='10off'
-      ? '<b>10% Off</b><span class="hb-long"></span> · Dec 25 – Jan 2'
-      : '<b>Free Gift</b> With Every Order<span class="hb-long"> · Dec 19 – 25</span>';
     bar.classList.add('hbar');
-    bar.innerHTML='<span class="hb-in">'+FLAKE+'<span class="hb-ev">Holiday Glow Event</span><span class="hb-sep" aria-hidden="true">✦</span><span class="hb-offer">'+offer+'</span><span class="hb-ship">Same-day shipping on orders before 3 PM CT</span><a class="hb-link" href="shop.html">Shop All <span aria-hidden="true">›</span></a></span>';
-  }
-
-  function applySpotlight(){
-    var spot=document.getElementById('holiday');
-    if(!spot||phase==='off')return;
-    var gift=spot.querySelector('[data-hol-card="gift"]'), off=spot.querySelector('[data-hol-card="10off"]');
-    var gs=spot.querySelector('[data-hol-status="gift"]'), os=spot.querySelector('[data-hol-status="10off"]');
-    var lead=spot.querySelector('[data-hol-lead]');
-    if(phase==='10off'){
-      if(gift){gift.classList.remove('is-active');gift.classList.add('is-past')}
-      if(off){off.classList.add('is-active');off.classList.remove('is-next')}
-      if(gs)gs.textContent='Ended';
-      if(os)os.textContent='Active now';
-      if(lead)lead.textContent='Our holiday thank-you continues: enjoy 10% off through January 2, with same-day shipping on orders before 3 PM CT.';
-    }
+    bar.innerHTML='<span class="hb-in">'+FLAKE+'<span class="hb-ev">Holiday Glow Event</span><span class="hb-sep" aria-hidden="true">✦</span><span class="hb-offer"><b>Free Gift</b> With Every Order<span class="hb-long"> · Dec 19 – 25</span></span><span class="hb-ship">Same-day shipping on orders before 3 PM CT</span><a class="hb-link" href="shop.html">Shop All <span aria-hidden="true">›</span></a></span>';
   }
 
   function snowfall(){
@@ -98,6 +77,6 @@
     document.addEventListener('visibilitychange',start);
   }
 
-  function init(){applyBar();applySpotlight();snowfall();}
+  function init(){applyBar();snowfall();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

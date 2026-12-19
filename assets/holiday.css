@@ -1,0 +1,103 @@
+/* Bloop Holiday Glow Event styling. Active unless <html data-holiday="off"> (set by assets/holiday.js). */
+:root{--hol-pine:#17352A;--hol-pine-2:#21493A;--hol-deep:#0F241C;--hol-gold:#C6A664;--hol-gold-2:#E4CD97;--hol-cream:#FBF7EF;--hol-ivory:#F6F0E3;--hol-burg:#6E2433}
+
+/* ---------- Announcement bar ---------- */
+.promo.hbar{background:linear-gradient(90deg,var(--hol-deep) 0%,var(--hol-pine) 50%,var(--hol-deep) 100%);color:#F4ECDC;padding:0;font-size:12.5px;font-weight:500;border-bottom:1px solid rgba(198,166,100,.55);position:relative;overflow:hidden}
+.promo.hbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--hol-gold) 30%,var(--hol-gold-2) 50%,var(--hol-gold) 70%,transparent);opacity:.8}
+.hb-in{display:flex;align-items:center;justify-content:center;gap:12px;min-height:38px;padding:7px 20px;flex-wrap:wrap;letter-spacing:.01em}
+.hb-flake{width:15px;height:15px;color:var(--hol-gold-2);flex:none}
+.hb-ev{font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:11px;color:var(--hol-gold-2)}
+.hb-sep{color:var(--hol-gold);font-size:10px;opacity:.9}
+.hb-offer{color:#fff}
+.hb-offer b{color:#fff;font-weight:700}
+.hb-ship{color:#D9D2C2;padding-left:12px;border-left:1px solid rgba(198,166,100,.45)}
+.hb-link{color:var(--hol-gold-2);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(228,205,151,.55);white-space:nowrap}
+.hb-link:hover{color:#fff}
+
+/* ---------- Festive micro-accents ---------- */
+html:not([data-holiday="off"]) header{border-bottom-color:rgba(198,166,100,.45)}
+html:not([data-holiday="off"]) nav .w a.on{position:relative}
+html:not([data-holiday="off"]) .logo{position:relative}
+
+/* ---------- Snowfall ---------- */
+.hsnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:19}
+
+/* ---------- Homepage spotlight ---------- */
+.hol{position:relative;margin-top:24px;border-radius:26px;overflow:hidden;color:#F6F0E3;
+  background:
+    radial-gradient(900px 420px at 88% -10%,rgba(198,166,100,.22),transparent 60%),
+    radial-gradient(700px 380px at -5% 110%,rgba(110,36,51,.35),transparent 60%),
+    linear-gradient(135deg,#0F241C 0%,#17352A 48%,#21493A 100%);
+  box-shadow:0 26px 60px rgba(15,36,28,.18)}
+.hol::before{content:"";position:absolute;inset:10px;border:1px solid rgba(198,166,100,.38);border-radius:18px;pointer-events:none}
+.hol-deco{position:absolute;inset:0;pointer-events:none;color:rgba(228,205,151,.16)}
+.hol-deco svg{position:absolute}
+.hol-in{position:relative;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:48px;align-items:center;padding:58px 64px}
+.hol-kicker{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--hol-gold-2);margin-bottom:18px}
+.hol-kicker::before,.hol-kicker::after{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--hol-gold))}
+.hol-kicker::after{background:linear-gradient(90deg,var(--hol-gold),transparent)}
+.hol h2{font-family:Comfortaa,sans-serif;font-weight:700;font-size:clamp(34px,4vw,56px);line-height:1.04;letter-spacing:-.025em;color:#FBF7EF}
+.hol h2 em{font-style:normal;color:var(--hol-gold-2)}
+.hol-lead{margin:18px 0 28px;max-width:470px;color:#DCD5C6;font-size:15.5px;line-height:1.65}
+.hol-cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hol .btn.hol-primary{background:linear-gradient(180deg,#E9D5A3,#C6A664);color:#14291F;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.hol .btn.hol-primary:hover{filter:brightness(1.06)}
+.hol .btn.hol-ghost{background:transparent;color:#F6F0E3;border:1px solid rgba(228,205,151,.6);margin-left:0}
+.hol .btn.hol-ghost:hover{background:rgba(228,205,151,.12)}
+.hol-note{margin-top:18px;font-size:12.5px;color:#BDB6A6;letter-spacing:.02em}
+
+.hol-cal{display:grid;gap:16px}
+.hol-cal-title{font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--hol-gold-2);text-align:center;margin-bottom:2px}
+.hol-card{position:relative;border-radius:18px;padding:22px 24px 22px 26px;background:rgba(255,255,255,.045);border:1px solid rgba(228,205,151,.22);backdrop-filter:blur(2px)}
+.hol-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.hol-dates{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#CFC7B6}
+.hol-status{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 11px;border-radius:999px;border:1px solid rgba(228,205,151,.45);color:var(--hol-gold-2);white-space:nowrap}
+.hol-card h3{font-family:Comfortaa,sans-serif;font-weight:700;font-size:23px;line-height:1.15;letter-spacing:-.015em;color:#FBF7EF}
+.hol-card p{margin-top:8px;font-size:13.5px;line-height:1.55;color:#CFC8B9}
+.hol-card.is-active{background:linear-gradient(180deg,#FDF9F1,#F4ECDC);border-color:var(--hol-gold);box-shadow:0 18px 40px rgba(0,0,0,.28),inset 0 0 0 1px rgba(198,166,100,.35)}
+.hol-card.is-active::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#E4CD97,#B8924B)}
+.hol-card.is-active .hol-dates{color:#7A6232}
+.hol-card.is-active h3{color:#17352A}
+.hol-card.is-active p{color:#4F5349}
+.hol-card.is-active .hol-status{background:var(--hol-pine);border-color:var(--hol-pine);color:#F3E4BE}
+.hol-card.is-active .hol-status::before{content:"";width:6px;height:6px;border-radius:50%;background:#E4CD97;box-shadow:0 0 0 3px rgba(228,205,151,.25)}
+.hol-card.is-past{opacity:.72}
+.hol-card.is-past .hol-status{border-color:rgba(228,205,151,.25);color:#BDB6A6}
+
+/* Hero sits closer under the spotlight, with a delicate gold hairline accent */
+html:not([data-holiday="off"]) body[data-page="home"] .hero{margin-top:18px}
+html:not([data-holiday="off"]) body[data-page="home"] .hero::after{content:"";position:absolute;left:32px;right:32px;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(198,166,100,.75),transparent);pointer-events:none;z-index:3}
+
+/* ---------- Hidden outside the holiday window ---------- */
+html[data-holiday="off"] .hol,html[data-holiday="off"] .hsnow{display:none!important}
+
+@media(max-width:900px){
+  .promo.hbar{font-size:12px}
+  .hb-in{gap:6px 9px;min-height:36px;padding:7px 12px}
+  .hb-ev{display:none}
+  .hb-sep{display:none}
+  .hb-ship{display:none}
+  .hb-flake{width:13px;height:13px}
+  .hol{margin-top:14px;border-radius:22px}
+  .hol::before{inset:7px;border-radius:16px}
+  .hol-in{grid-template-columns:1fr;gap:26px;padding:38px 22px 28px}
+  .hol-kicker{font-size:10.5px;letter-spacing:.2em;margin-bottom:14px}
+  .hol h2{font-size:34px}
+  .hol-lead{font-size:14.5px;margin:14px 0 22px}
+  .hol-cta .btn{flex:1 1 auto;text-align:center;padding:13px 18px}
+  .hol .btn.hol-ghost{display:inline-block}
+  .hol-note{font-size:12px;margin-top:14px}
+  .hol-card{padding:18px 18px 18px 20px}
+  .hol-card h3{font-size:20px}
+  .hol-card p{font-size:13px}
+  html:not([data-holiday="off"]) body[data-page="home"] .hero{margin-top:12px}
+  html:not([data-holiday="off"]) body[data-page="home"] .hero::after{left:20px;right:20px}
+}
+@media(max-width:380px){
+  .hol h2{font-size:30px}
+  .hb-long{display:none}
+}
+@media(prefers-reduced-motion:reduce){.hsnow{display:none!important}}
+.hol-kicker-dates{white-space:nowrap}
+.hol-kicker-dates::before{content:"·";margin-right:10px;color:var(--hol-gold)}
+@media(max-width:900px){.hol-kicker{flex-wrap:wrap;row-gap:4px}.hol-kicker>span{white-space:nowrap}}

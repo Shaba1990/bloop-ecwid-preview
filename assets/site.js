@@ -401,3 +401,69 @@ const chatPoll=setInterval(()=>{
   if(launcher&&launcher.getBoundingClientRect().height>0){syncChatLauncherOffset();clearInterval(chatPoll);return}
   if(chatTries>40)clearInterval(chatPoll);
 },300);
+
+// Google tag ecommerce events (GTM-PMV5JC9X). Never throws into the shop code.
+// view_item: once per product page view. add_to_cart: when "Add to bag" hands the item to Ecwid's cart.
+// Checkout and purchase happen inside Ecwid on cart.html and are not sent from here.
+function trackItem(p){
+  const price=Number(p.price);
+  return {item_id:ecwidSkuOf(p.sku)||String(p.sku), item_name:p.name, item_category:label(p), price:isFinite(price)?price:0, quantity:1};
+}
+const VIEWED={};
+function trackViewItem(){
+  try{
+    if(PAGE!=='product'||!$('pd')||typeof window.gtag!=='function')return;
+    const id=(typeof pageProductId==='function')?pageProductId():new URLSearchParams(location.search).get('id');
+    const P=products();
+    let p=id?P.find(x=>x.sku==id):null;
+    if(!p&&!id)p=P[0];
+    if(!p||!$('pd').querySelector('h1')||VIEWED[p.sku])return;
+    VIEWED[p.sku]=true;
+    const it=trackItem(p);
+    window.gtag('event','view_item',{currency:'USD',value:it.price,items:[it]});
+  }catch(e){}
+}
+function trackAddToCart(sku,qty){
+  try{
+    if(typeof window.gtag!=='function')return;
+    const p=products().find(x=>x.sku==sku); if(!p)return;
+    qty=Math.max(1,parseInt(qty,10)||1);
+    const it=trackItem(p);
+    // On the product page the shown price includes any option price changes.
+    if(PAGE==='product'&&$('ppricev')&&$('pd')&&$('pd').querySelector('.btn[data-sku="'+CSS.escape(sku)+'"]')){
+      const shown=Number(String($('ppricev').textContent).replace(/[^0-9.]/g,''));
+      if(isFinite(shown)&&shown>0)it.price=shown;
+    }
+    it.quantity=qty;
+    window.gtag('event','add_to_cart',{currency:'USD',value:Math.round(it.price*qty*100)/100,items:[it]});
+  }catch(e){}
+}
+// ecwid.js (loaded after this file) defines window.add. Wrap it once it is set,
+// and send add_to_cart only when the original call reaches Ecwid.Cart.addProduct.
+(function wrapAdd(){
+  let fn;
+  function wrap(f){
+    if(typeof f!=='function'||f.__bloopTracked)return f;
+    const w=function(sku,qty){
+      let handed=false,cart=null,orig=null;
+      try{cart=window.Ecwid&&window.Ecwid.Cart;orig=cart&&cart.addProduct;
+        if(typeof orig==='function')cart.addProduct=function(){handed=true;return orig.apply(this,arguments)};
+      }catch(e){}
+      try{return f.apply(this,arguments)}
+      finally{
+        try{if(cart&&orig)cart.addProduct=orig}catch(e){}
+        if(handed)trackAddToCart(sku,qty);
+      }
+    };
+    w.__bloopTracked=true;return w;
+  }
+  try{
+    Object.defineProperty(window,'add',{configurable:true,enumerable:true,get(){return fn},set(v){fn=wrap(v)}});
+    if(window.add)window.add=window.add;
+  }catch(e){}
+})();
+(function(){
+  const prev=window.renderCatalog;
+  window.renderCatalog=function(){const r=prev.apply(this,arguments);trackViewItem();return r};
+  trackViewItem();
+})();

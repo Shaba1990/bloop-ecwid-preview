@@ -76,7 +76,12 @@ T.forEach(function(r){
 window.BLOOP_ECWID_LINKS={byId:byId,bySite:bySite};
 /* SKU shown on the product page: the SKU Ecwid has for that product, when known. */
 window.bloopDisplaySku=function(websiteId){var e=bySite[websiteId];return e&&e.sku?e.sku:""};
-function go(w){location.replace("/product.html?id="+encodeURIComponent(w))}
+function keptQuery(){
+  var out=[];
+  try{new URLSearchParams(location.search).forEach(function(v,k){if(k!=="id")out.push(encodeURIComponent(k)+"="+encodeURIComponent(v))})}catch(e){}
+  return out.length?"&"+out.join("&"):"";
+}
+function go(w){location.replace("/product.html?id="+encodeURIComponent(w)+keptQuery())}
 function dec(s){try{return decodeURIComponent(s)}catch(e){return s}}
 
 /* 1) Ecwid hash links: #!/NAME/p/ID, #!/NAME/p/ID/category=0, #!/p/ID, #!/~/product/id=ID */
@@ -126,7 +131,7 @@ function handle(){
   if(is404){
     var q=fromPath();
     if(q&&q.w){go(q.w);return true}
-    if(q&&q.listing){location.replace("/shop.html");return true}
+    if(q&&q.listing){location.replace("/shop.html"+location.search);return true}
     return false;
   }
   var s=fromQuery();

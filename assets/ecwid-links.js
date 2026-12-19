@@ -63,7 +63,7 @@ var T=[
   ["E877081764",877081764,"D41","devulox-400u","DEVULOX-400U","DEVULOX-400U-p877081764"],
   ["E880699921",880699921,"D48","bloop-copper-peptide-hair-growth-serum","Bloop-Copper-Peptide-Hair-Growth-Serum","Bloop-Copper-Peptide-Hair-Growth-Serum-p880699921"],
   ["E880699997",880699997,"D49","bloop-pdrn-repair-serum","Bloop-PDRN-Repair-Serum","Bloop-PDRN-Repair-Serum-p880699997"],
-  ["E880724091",880724091,"D50","ghk-cu-peptide-serum","GHK-Cu-Peptide-Serum","GHK-Cu-Peptide-Serum-p880724091"],
+  ["E880724091",880724091,"D50","copper-peptide-serum","Copper-Peptide-Serum","Copper-Peptide-Serum-p880724091"],
   ["E882620497",882620497,"","puri-cell-full-matrix-ecm-booster","PURI-CELL-Full-Matrix-ECM-Booster","PURI-CELL-Full-Matrix-ECM-Booster-p882620497"]
 ];
 var byId={},bySlug={},siteIds={},skuHits={},bySite={};

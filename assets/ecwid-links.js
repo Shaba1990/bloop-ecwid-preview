@@ -81,7 +81,7 @@ function keptQuery(){
   try{new URLSearchParams(location.search).forEach(function(v,k){if(k!=="id")out.push(encodeURIComponent(k)+"="+encodeURIComponent(v))})}catch(e){}
   return out.length?"&"+out.join("&"):"";
 }
-function go(w){location.replace("/product.html?id="+encodeURIComponent(w)+keptQuery())}
+function go(w){if(w==="D30"){location.replace("/lido-creams.html");return}location.replace("/product.html?id="+encodeURIComponent(w)+keptQuery())}
 function dec(s){try{return decodeURIComponent(s)}catch(e){return s}}
 
 /* 1) Ecwid hash links: #!/NAME/p/ID, #!/NAME/p/ID/category=0, #!/p/ID, #!/~/product/id=ID */

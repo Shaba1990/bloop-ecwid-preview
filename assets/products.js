@@ -313,18 +313,6 @@ window.PRODUCTS = [
     "eimg": "https://d2j6dbq0eux0bg.cloudfront.net/images/138742751/products/846162095/5871061204.jpg"
   },
   {
-    "sku": "D30",
-    "name": "MK NUMBING CREAM 500G",
-    "price": 65.0,
-    "compare": 86.0,
-    "cats": [
-      "Best Sellers",
-      "Lido Creams"
-    ],
-    "img": "assets/img/D30.jpg",
-    "eimg": "https://d2j6dbq0eux0bg.cloudfront.net/images/138742751/products/846164084/5871062082.jpg"
-  },
-  {
     "sku": "D32",
     "name": "NAD+ PRIME",
     "price": 119.0,

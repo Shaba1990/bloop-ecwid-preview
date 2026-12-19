@@ -91,7 +91,7 @@ function q(id,attempt){attempt=attempt||0;return qOnce(id).catch(function(e){
 function loadSnapshot(){
   if(window.BLOOP_CATALOG_SNAPSHOT)return Promise.resolve(window.BLOOP_CATALOG_SNAPSHOT);
   return new Promise(function(resolve,reject){
-    var s=document.createElement('script');s.src='/assets/catalog-snapshot.js?v=20261219b';s.async=true;
+    var s=document.createElement('script');s.src='/assets/catalog-snapshot.js?v=20261219c';s.async=true;
     s.onload=function(){window.BLOOP_CATALOG_SNAPSHOT?resolve(window.BLOOP_CATALOG_SNAPSHOT):reject(new Error('snapshot empty'))};
     s.onerror=function(){reject(new Error('snapshot failed'))};
     document.head.appendChild(s)})}
@@ -299,15 +299,27 @@ function isOnlyAtBloop(p){
   }
   return false;
 }
+// MK Numbing Cream 500g (website ID D30, Ecwid ID 846164084) is hidden from the storefront for now.
+var HIDDEN_IDS={846164084:true};
+function dropHidden(){
+  var P=window.PRODUCTS; if(!Array.isArray(P))return;
+  var M=window.ECWID_MAP||{};
+  for(var i=P.length-1;i>=0;i--){
+    var it=P[i]; if(!it)continue;
+    var m=M[it.sku];
+    if(it.sku==='D30'||(m&&HIDDEN_IDS[Number(m.id)])||HIDDEN_IDS[Number(String(it.sku).replace(/^E/,''))])P.splice(i,1);
+  }
+}
 function mergeLiveCatalog(byId){
   var M=window.ECWID_MAP=Object.assign({},window.ECWID_MAP||{});
   var P=window.PRODUCTS=window.PRODUCTS||[];
+  dropHidden();
   var skuById={}, idxBySku={};
   Object.keys(M).forEach(function(sku){ var m=M[sku]; if(m&&m.id)skuById[Number(m.id)]=sku; });
   P.forEach(function(item,i){ if(item&&item.sku)idxBySku[item.sku]=i; });
   Object.keys(byId).forEach(function(pidStr){
     var p=byId[pidStr], pid=Number(pidStr);
-    if(!pid||!p)return;
+    if(!pid||!p||HIDDEN_IDS[pid])return;
     var sku=skuById[pid];
     if(!sku){
       var ecSku=p.identifier&&p.identifier.sku; sku=(ecSku&&String(ecSku).trim())||('E'+pid);
@@ -346,6 +358,7 @@ function mergeLiveCatalog(byId){
     }
   });
   window.ECWID_MAP=M; window.PRODUCTS=P;
+  dropHidden();
   window.__ECWID_CATALOG_SYNCED=true; window.__ECWID_CATALOG_MERGED=true;
   if(typeof window.renderCatalog==='function')try{window.renderCatalog()}catch(e){console.warn('renderCatalog',e)}
 }
@@ -360,6 +373,7 @@ function useSnapshot(reason){
     var byId=indexCatalog([{expandedCategories:[{products:Object.keys(snap).map(function(k){return snap[k]})}]}]);
     applyCatalog(byId,'snapshot');
   }).catch(function(){
+    dropHidden();
     window.__ECWID_CATALOG_SYNCED=true;if(typeof window.renderCatalog==='function')try{window.renderCatalog()}catch(e){}
     showDesc();document.querySelectorAll('.stk').forEach(function(el){el.textContent='Same-day ship'});
   });

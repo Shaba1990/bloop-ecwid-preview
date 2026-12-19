@@ -323,7 +323,7 @@ function ecwidSkuOf(websiteId){
   }catch(e){}
   return '';
 }
-function skuLabel(p){const s=ecwidSkuOf(p.sku);return s?' · SKU '+esc(s):''}
+function skuLabel(p){const s=ecwidSkuOf(p.sku);return s?' · SKU <span style="text-transform:none">'+esc(s)+'</span>':''}
 function schemaSku(websiteId){return ecwidSkuOf(websiteId)||undefined}
 window.renderCatalog=function(){
  const P=products();

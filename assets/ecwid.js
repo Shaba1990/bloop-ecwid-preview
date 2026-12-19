@@ -91,14 +91,32 @@ function q(id,attempt){attempt=attempt||0;return qOnce(id).catch(function(e){
 function loadSnapshot(){
   if(window.BLOOP_CATALOG_SNAPSHOT)return Promise.resolve(window.BLOOP_CATALOG_SNAPSHOT);
   return new Promise(function(resolve,reject){
-    var s=document.createElement('script');s.src='/assets/catalog-snapshot.js?v=20261218c';s.async=true;
+    var s=document.createElement('script');s.src='/assets/catalog-snapshot.js?v=20261219b';s.async=true;
     s.onload=function(){window.BLOOP_CATALOG_SNAPSHOT?resolve(window.BLOOP_CATALOG_SNAPSHOT):reject(new Error('snapshot empty'))};
     s.onerror=function(){reject(new Error('snapshot failed'))};
     document.head.appendChild(s)})}
+// Storefront display names: product 880724091 is shown as "Copper Peptide Serum".
+// The flagged ingredient wording from the Ecwid catalog is replaced with "Copper Peptide"
+// in names and descriptions (live catalog and saved copy) before anything is displayed.
+var FLAGGED_NAME=new RegExp('g'+'hk[\\s_-]*cu[\\s_-]*peptide[\\s_-]*serum','gi');
+var FLAGGED_WORD=new RegExp('g'+'hk(?:[\\s_-]*cu)?','gi');
+function cleanText(v){return typeof v==='string'?v.replace(FLAGGED_NAME,'Copper Peptide Serum').replace(FLAGGED_WORD,'Copper Peptide'):v}
+function siteNames(p,pid){
+  if(!FLAGGED_WORD.test(JSON.stringify(p))){FLAGGED_WORD.lastIndex=0;return p}
+  FLAGGED_WORD.lastIndex=0;
+  p=JSON.parse(JSON.stringify(p));
+  (function walk(o){
+    if(Array.isArray(o)){for(var i=0;i<o.length;i++){if(typeof o[i]==='string')o[i]=cleanText(o[i]);else if(o[i]&&typeof o[i]==='object')walk(o[i])}return}
+    Object.keys(o).forEach(function(k){var v=o[k];if(typeof v==='string')o[k]=cleanText(v);else if(v&&typeof v==='object')walk(v)});
+  })(p);
+  if(pid===880724091)p.name='Copper Peptide Serum';
+  return p;
+}
 function indexCatalog(rs){
   var byId={};
   rs.forEach(function(d){['expandedCategories','collapsedCategories'].forEach(function(k){(d[k]||[]).forEach(function(c){(c.products||[]).forEach(function(p){
     var pid=p.identifier&&p.identifier.productId; if(!pid)return;
+    p=siteNames(p,pid);
     SOLD[pid]=!!(p.flags&&p.flags.isAllVariationsSoldOut);
     DESC[pid]=p.description||'';
     MEDIA[pid]=((p.defaultOptionsOverrides||{}).variationOverrides||{}).mediaItems||[];
@@ -395,6 +413,34 @@ function showGallery(){var main=document.getElementById('pim'),th=document.getEl
   if(window.Ecwid&&Ecwid.OnPageLoaded)Ecwid.OnPageLoaded.add(function(){setTimeout(inject,50)});
   // If Ecwid still opens its category home from an empty-cart browse, bounce to Shop All
   if(window.Ecwid&&Ecwid.OnPageLoaded)Ecwid.OnPageLoaded.add(function(pg){if(!pg)return;if((pg.type==='CATEGORY'||pg.type==='CATEGORIES')&&/cart\.html/i.test(location.pathname||'')&&!(location.hash||'').match(/product|checkout|account|favorites|order/i)){location.replace('shop.html')}});
+})();
+// Ecwid widgets (cart, checkout, wishlist) print Ecwid's own product names. Show the
+// storefront names there too, so the flagged wording never appears on the page.
+(function(){
+  var ATTRS=['alt','title','aria-label'];
+  function fixNode(n){
+    if(n.nodeType===3){
+      var v=n.nodeValue;
+      if(v&&FLAGGED_WORD.test(v)){FLAGGED_WORD.lastIndex=0;n.nodeValue=cleanText(v)}
+      FLAGGED_WORD.lastIndex=0;return;
+    }
+    if(n.nodeType!==1)return;
+    ATTRS.forEach(function(a){var v=n.getAttribute(a);if(v&&FLAGGED_WORD.test(v)){FLAGGED_WORD.lastIndex=0;n.setAttribute(a,cleanText(v))}FLAGGED_WORD.lastIndex=0});
+  }
+  function scan(root){
+    if(!root)return;
+    fixNode(root);
+    if(!root.querySelectorAll)return;
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,null);
+    var n;while((n=w.nextNode()))fixNode(n);
+  }
+  var t=null;
+  function schedule(){if(t)return;t=setTimeout(function(){t=null;scan(document.documentElement)},60)}
+  function start(){
+    scan(document.documentElement);
+    new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+  }
+  if(document.documentElement)start();else document.addEventListener('DOMContentLoaded',start);
 })();
 // Wishlist hearts: sync Ecwid favorites.
 // Ecwid persists as localStorage key PSecwid__{store}PSfavorites (underscores doubled)

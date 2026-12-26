@@ -50,7 +50,8 @@ html:not([data-holiday="off"]) header{border-bottom-color:rgba(201,163,106,.4)}
 .hol-kicker::after{background:linear-gradient(90deg,var(--ny-champ),transparent)}
 .hol h2{font-family:Comfortaa,sans-serif;font-weight:700;font-size:clamp(34px,4vw,56px);line-height:1.04;letter-spacing:-.025em;color:var(--ny-midnight)}
 .hol h2 em{font-style:normal;color:var(--ny-rose)}
-.hol-lead{margin:18px 0 22px;max-width:490px;color:#5A5160;font-size:15.5px;line-height:1.65}
+.hol-lead{margin:18px 0 18px;max-width:490px;color:#5A5160;font-size:15.5px;line-height:1.65}
+.hol-codebox.hol-codebox-lead{display:none;margin:0 0 22px}
 .hol-cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .hol .btn.hol-primary{background:linear-gradient(180deg,#2A2444,#1B1730);color:#fff;font-weight:700;box-shadow:0 10px 24px rgba(27,23,48,.18)}
 .hol .btn.hol-primary:hover{filter:brightness(1.08)}
@@ -92,10 +93,11 @@ html[data-holiday="off"] .hol{display:none!important}
   .hb-code{font-size:11px;padding:4px 8px;letter-spacing:.08em}
   .hol{margin-top:14px;border-radius:22px}
   .hol::before{inset:7px;border-radius:16px}
-  .hol-in{grid-template-columns:1fr;gap:26px;padding:38px 22px 28px}
+  .hol-in{grid-template-columns:1fr;gap:22px;padding:30px 18px 22px}
   .hol-kicker{font-size:10.5px;letter-spacing:.2em;margin-bottom:14px}
-  .hol h2{font-size:34px}
-  .hol-lead{font-size:14.5px;margin:14px 0 18px}
+  .hol h2{font-size:32px}
+  .hol-lead{font-size:14.5px;margin:14px 0 14px}
+  .hol-codebox.hol-codebox-lead{display:flex;margin:0 0 16px}
   .hol-cta .btn{flex:1 1 auto;text-align:center;padding:13px 18px}
   .hol .btn.hol-ghost{display:inline-block}
   .hol-note{font-size:12px;margin-top:14px}

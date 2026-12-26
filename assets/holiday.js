@@ -1,13 +1,14 @@
-/* Bloop Holiday Glow Event - Free Gift With Every Order, Dec 19 - Dec 25, 2026 (America/Chicago).
+/* Bloop New Year Sale - 10% off everything with code HELLO2027.
+   Visible Dec 26, 2026 through Jan 2, 2027 (America/Chicago); off on Jan 3, 2027.
    Sets data-holiday on <html>:
-     gift   Dec 19 - Dec 25, 2026  Free Gift With Every Order
-     off    any other date: holiday bar, snowfall and spotlight are hidden
-   There is no automatic second phase; any later holiday offer is switched on manually.
-   Preview overrides: ?holiday=gift | ?holiday=off
-   The static HTML is written for the "gift" phase, so the page looks right before this runs. */
+     nye    Dec 26, 2026 - Jan 2, 2027  New Year Sale
+     off    any other date: New Year bar and spotlight are hidden
+   Preview overrides: ?holiday=nye | ?holiday=on | ?holiday=off
+   The static HTML is written for the "nye" phase, so the page looks right before this runs. */
 (function(){
   var root=document.documentElement;
-  var START='2026-12-19', END='2026-12-25';
+  var START='2026-12-26', END='2027-01-02';
+  var CODE='HELLO2027';
 
   function ctDate(){
     try{
@@ -18,11 +19,12 @@
       var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     }
   }
-  function phaseFor(day){return (day<START||day>END)?'off':'gift'}
+  function phaseFor(day){return (day<START||day>END)?'off':'nye'}
   function override(){
     try{
       var v=(new URLSearchParams(location.search).get('holiday')||'').toLowerCase();
-      if(v==='gift'||v==='off')return v;
+      if(v==='nye'||v==='on'||v==='10off')return 'nye';
+      if(v==='off')return 'off';
     }catch(e){}
     return null;
   }
@@ -30,53 +32,46 @@
   root.setAttribute('data-holiday',phase);
   window.BLOOP_HOLIDAY=phase;
 
-  var FLAKE='<svg class="hb-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 5.2l-2-2M12 5.2l2-2M12 18.8l-2 2M12 18.8l2 2M6.1 8.6l-2.7.3M6.1 8.6l-.3-2.7M17.9 15.4l2.7-.3M17.9 15.4l.3 2.7M6.1 15.4l-2.7-.3M6.1 15.4l-.3 2.7M17.9 8.6l2.7.3M17.9 8.6l.3-2.7"/></svg>';
+  var SPARK='<svg class="hb-spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.6 13.7 8.3 20.4 10 13.7 11.7 12 18.4 10.3 11.7 3.6 10 10.3 8.3Z"/><path d="M18.6 14.2 19.4 17.1 22.3 17.9 19.4 18.7 18.6 21.6 17.8 18.7 14.9 17.9 17.8 17.1Z" opacity=".85"/></svg>';
+
+  function copyCode(btn){
+    var label=btn.getAttribute('data-copy-label')||btn.textContent;
+    function done(){
+      btn.textContent='Copied';
+      btn.classList.add('is-copied');
+      setTimeout(function(){btn.textContent=label;btn.classList.remove('is-copied')},1600);
+    }
+    function fallback(){
+      try{
+        var ta=document.createElement('textarea');
+        ta.value=CODE;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';
+        document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done();
+      }catch(e){}
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(CODE).then(done).catch(fallback);
+    }else fallback();
+  }
+
+  function bindCopy(scope){
+    (scope||document).querySelectorAll('[data-copy-code]').forEach(function(btn){
+      if(btn.getAttribute('data-copy-bound'))return;
+      btn.setAttribute('data-copy-bound','1');
+      btn.addEventListener('click',function(ev){
+        ev.preventDefault();
+        copyCode(btn);
+      });
+    });
+  }
 
   function applyBar(){
     var bar=document.querySelector('.promo');
     if(!bar||phase==='off')return;
     bar.classList.add('hbar');
-    bar.innerHTML='<span class="hb-in">'+FLAKE+'<span class="hb-ev">Holiday Glow Event</span><span class="hb-sep" aria-hidden="true">✦</span><span class="hb-offer"><b>Free Gift</b> With Every Order<span class="hb-long"> · Dec 19 – 25</span></span><span class="hb-ship">Same-day shipping on orders before 3 PM CT</span><a class="hb-link" href="shop.html">Shop All <span aria-hidden="true">›</span></a></span>';
+    bar.innerHTML='<span class="hb-in">'+SPARK+'<span class="hb-ev">New Year Sale</span><span class="hb-sep" aria-hidden="true">✦</span><span class="hb-offer"><b>10% off everything</b> with code <button type="button" class="hb-code" data-copy-code data-copy-label="HELLO2027" aria-label="Copy code HELLO2027">HELLO2027</button><span class="hb-long"> · Ends Jan 2</span></span><span class="hb-ship">Same-day shipping on orders before 3 PM CT</span><a class="hb-link" href="shop.html">Shop All <span aria-hidden="true">›</span></a></span>';
+    bindCopy(bar);
   }
 
-  function snowfall(){
-    if(phase==='off'||document.querySelector('.hsnow'))return;
-    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    var c=document.createElement('canvas');
-    c.className='hsnow';c.setAttribute('aria-hidden','true');
-    var ctx=c.getContext&&c.getContext('2d');if(!ctx)return;
-    document.body.appendChild(c);
-    var W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,2),flakes=[],raf=null,last=0;
-    function size(){
-      W=document.documentElement.clientWidth;H=window.innerHeight;
-      c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-      var n=W<700?16:34;
-      flakes=[];
-      for(var i=0;i<n;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.1,s:.25+Math.random()*.55,d:Math.random()*Math.PI*2,a:.35+Math.random()*.4});
-    }
-    function draw(t){
-      raf=null;
-      if(document.hidden){return}
-      var dt=Math.min(40,t-last||16);last=t;
-      ctx.clearRect(0,0,W,H);
-      for(var i=0;i<flakes.length;i++){
-        var f=flakes[i];
-        f.y+=f.s*dt/16*1.1;f.d+=.01*dt/16;f.x+=Math.sin(f.d)*.35;
-        if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
-        if(f.x>W+4)f.x=-4;if(f.x<-4)f.x=W+4;
-        ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
-        ctx.fillStyle='rgba(198,170,112,'+(f.a*.8)+')';ctx.fill();
-        ctx.lineWidth=.6;ctx.strokeStyle='rgba(255,255,255,'+(f.a*.9)+')';ctx.stroke();
-      }
-      raf=requestAnimationFrame(draw);
-    }
-    function start(){if(!raf&&!document.hidden){last=0;raf=requestAnimationFrame(draw)}}
-    size();start();
-    window.addEventListener('resize',size,{passive:true});
-    document.addEventListener('visibilitychange',start);
-  }
-
-  function init(){applyBar();snowfall();}
+  function init(){applyBar();bindCopy(document);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
